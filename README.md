@@ -13,4 +13,14 @@ Also titled **Resident Request Tracker**. A fictional multilingual municipal con
 
 **Seed note:** Ready means this starter and the optional checks can be staged; it is not sign-off on live NKP, MetalLB, inference, or workshop access. See the facilitator runbook and validate the assigned team namespace before delivery.
 
+## Creating Pull Requests
+
+To contribute changes to this repository, please follow the [GitHub PR Process](docs/GITHUB_PR_PROCESS.md).
+
+In summary:
+1. Create a feature branch from `main`
+2. Make your changes and commit them
+3. Push your branch to GitHub
+4. Create a Pull Request through the GitHub web interface
+
 [Optional Lab 7 runtime](optional/lab7/README.md) mounts approved NAI/MCP connections and persisted retrieval in a separate rehearsal copy; not enabled by default.
