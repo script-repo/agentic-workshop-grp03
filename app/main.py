@@ -106,4 +106,4 @@ def card(row):
 
 
 if __name__ == "__main__":
-    ThreadingHTTPServer(("0.0.0.0", 8001), Handler).serve_forever()
+    ThreadingHTTPServer(("0.0.0.0", 8002), Handler).serve_forever()
