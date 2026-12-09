@@ -30,7 +30,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200, '{"ok":true}', "application/json")
         if self.path != "/":
             return self.respond(404, "Not found")
-        self.respond(200, f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>One City</title><style>body{font-family:system-ui,sans-serif;margin:clamp(1rem,5vw,3rem);padding-bottom:7rem}.build-badge{position:fixed;left:1rem;bottom:1rem;padding:.65rem .85rem;border:1px solid #bfb0ea;border-radius:.65rem;background:#21163a;color:#fff;box-shadow:0 3px 14px #21163a30;font-size:.8rem}.build-badge code{color:#f0e6ff}</style><h1>{html.escape(heading())}</h1><p>Team: <b>grp03</b></p><p><i>Fictional workshop app. Synthetic data only.</i></p>{badge()}</html>')
+        self.respond(200, f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>One City</title><style>body{{font-family:system-ui,sans-serif;margin:clamp(1rem,5vw,3rem);padding-bottom:7rem}}.build-badge{{position:fixed;left:1rem;bottom:1rem;padding:.65rem .85rem;border:1px solid #bfb0ea;border-radius:.65rem;background:#21163a;color:#fff;box-shadow:0 3px 14px #21163a30;font-size:.8rem}}.build-badge code{{color:#f0e6ff}}</style><h1>{html.escape(heading())}</h1><p>Team: <b>grp03</b></p><p><i>Fictional workshop app. Synthetic data only.</i></p>{badge()}</html>')
 
 if __name__ == "__main__":
     ThreadingHTTPServer(("0.0.0.0", 8000), Handler).serve_forever()
