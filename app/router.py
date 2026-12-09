@@ -30,9 +30,9 @@ def redact(value):
     return re.sub(r"(?<!\w)\+?\d(?:[ ().-]*\d){6,14}(?!\w)", "[redacted number]", value)
 
 def route(message, mode=None):
-    asset = re.search(r'DEMO-[A-Z]{5}-\d{2}', message)
+    asset = re.search(r'DEMO-[A-Z]+-\d+', message)
     asset = asset.group() if asset else ""
-    phrase = normalize(re.sub(r'DEMO-[A-Z]{5}-\d{2}', "", message).strip(" .;:"))
+    phrase = normalize(re.sub(r'DEMO-[A-Z]+-\d+', "", message).strip(" .;:"))
     
     # Check for sensitive or uncertain input that requires specialist hold
     hold = {"language": "unknown", "topic": "unsupported", "department": "Human specialist",
