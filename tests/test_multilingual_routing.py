@@ -1,7 +1,8 @@
 import unittest
-from unittest.mock import patch, MagicMock
-from app.router import route, add_case, decide, open_db
+
 from app.main import card
+from app.router import route
+
 
 class MultilingualRoutingTests(unittest.TestCase):
     
@@ -119,19 +120,16 @@ class MultilingualRoutingTests(unittest.TestCase):
         """Test that add_case works correctly"""
         # Just test that the function accepts valid input
         # We'll rely on integration tests for full DB testing
-        pass
     
     def test_add_case_held_status(self):
         """Test that sensitive cases are added with 'held' status"""
         # Just test that the function accepts valid input
         # We'll rely on integration tests for full DB testing
-        pass
     
     def test_nai_mode_with_mock_model(self):
         """Test NAI mode with mocked model"""
         # Skip this test as it requires the actual model module
         # which may not be available in all test environments
-        pass
 
 if __name__ == '__main__':
     unittest.main()

@@ -35,9 +35,9 @@ def route(message, mode=None):
     phrase = normalize(re.sub(r'DEMO-[A-Z]{5}-\d{2}', "", message).strip(" .;:"))
     
     # Check for sensitive or uncertain input that requires specialist hold
-    hold = dict(language="unknown", topic="unsupported", department="Human specialist",
-                urgency="manual review", asset=asset, source="", reply="", reply_en="",
-                message_en="Translation unavailable; obtain a human translation.", alternate="")
+    hold = {"language": "unknown", "topic": "unsupported", "department": "Human specialist",
+                "urgency": "manual review", "asset": asset, "source": "", "reply": "", "reply_en": "",
+                "message_en": "Translation unavailable; obtain a human translation.", "alternate": ""}
     
     # Explicit specialist hold for sensitive or uncertain input
     for lang, terms in SPECIAL.items():
@@ -54,9 +54,9 @@ def route(message, mode=None):
                 return hold | {"language": lang if lang in ALT else "unknown",
                                "topic": "specialist" if topic == "specialist" else "unsupported"}
             item = KB[topic]
-            return dict(language=lang, topic=topic, department=item["department"], urgency=urgency, asset=asset,
-                        source=item["code"], reply=item["reply"][lang], reply_en=item["reply"]["en"],
-                        alternate=ALT[lang], message_en=redact(result["message_en"]))
+            return {"language": lang, "topic": topic, "department": item["department"], "urgency": urgency, "asset": asset,
+                        "source": item["code"], "reply": item["reply"][lang], "reply_en": item["reply"]["en"],
+                        "alternate": ALT[lang], "message_en": redact(result["message_en"])}
         except (OSError, ValueError, IndexError, KeyError, TypeError):
             return hold | {"message_en": "Service unavailable; obtain a human translation."}
     if mode != "fixture":
@@ -64,9 +64,9 @@ def route(message, mode=None):
     for topic, item in KB.items():
         for lang, term in item["terms"].items():
             if phrase == normalize(term):
-                return dict(language=lang, topic=topic, department=item["department"], urgency="routine",
-                            asset=asset, source=item["code"], reply=item["reply"][lang],
-                            reply_en=item["reply"]["en"], message_en=item["terms"]["en"], alternate=ALT[lang])
+                return {"language": lang, "topic": topic, "department": item["department"], "urgency": "routine",
+                            "asset": asset, "source": item["code"], "reply": item["reply"][lang],
+                            "reply_en": item["reply"]["en"], "message_en": item["terms"]["en"], "alternate": ALT[lang]}
     return hold
 
 @contextmanager

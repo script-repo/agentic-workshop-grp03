@@ -4,6 +4,7 @@ import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+
 def badge():
     number = os.getenv("APP_BUILD_NUMBER")
     attempt = os.getenv("APP_BUILD_ATTEMPT", "1")
@@ -46,7 +47,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         from urllib.parse import parse_qs, urlsplit
-        from app.router import open_db, add_case, decide
+
+        from app.router import add_case, decide, open_db
         try:
             n = int(self.headers.get("Content-Length", "0"))
             if not 0 < n <= 4096:
