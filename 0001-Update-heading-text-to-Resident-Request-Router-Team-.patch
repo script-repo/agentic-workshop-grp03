@@ -1,0 +1,20 @@
+From 396e6640b49abf364d84747307ffbab57199c1f3 Mon Sep 17 00:00:00 2001
+From: workshop <workshop@localhost>
+Date: Wed, 9 Dec 2026 15:57:38 +0000
+Subject: [PATCH] Update heading text to 'Resident Request Router | Team
+ Toronto 3'
+
+---
+ app/heading.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/app/heading.txt b/app/heading.txt
+index 282813d..1e96054 100644
+--- a/app/heading.txt
++++ b/app/heading.txt
+@@ -1 +1 @@
+-Toronto Agentic AI Workshop
++Resident Request Router | Team Toronto 3
+-- 
+2.43.0
+
