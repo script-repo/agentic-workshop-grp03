@@ -1,0 +1,15 @@
+# QA: pinned. Changes ONLY via a promotion PR (scripts/promote.sh) approved by the Proof Owner.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: one-city-grp03-qa
+resources:
+  - ../../base
+images:
+  - name: ghcr.io/script-repo/agentic-workshop-grp03
+    newName: ghcr.io/script-repo/agentic-workshop-grp03
+    newTag: __SEED_TAG__
+configMapGenerator:
+  - name: one-city-config
+    literals:
+      - APP_ENV=qa
+      - TEAM=grp03
