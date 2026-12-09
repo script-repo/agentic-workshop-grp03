@@ -1,2 +1,4 @@
 # One City, Many Voices
 A fictional municipal desk needs consistent routing when residents write in multiple languages. Build an agent-assist prototype using synthetic data only. No official notice, emergency dispatch, contact to residents, or current municipal policy is supplied by this app.
+
+The system must efficiently route multilingual service requests while identifying when specialist intervention is required. Complex linguistic structures may require human review before routing, and certain categories always require human oversight. All processing must use local source fixtures without external translation services, real resident data or outbound messaging.
