@@ -33,17 +33,35 @@ class Handler(BaseHTTPRequestHandler):
             if self.path != "/":
                 return self.respond(404, "Not found")
             rows = db.execute("SELECT * FROM cases ORDER BY id DESC").fetchall()
-            cards = ''.join(card(row) for row in rows) or "<p>No requests. Try a synthetic fixture.</p>"
+            cards = ''.join(card(row) for row in rows) or """<div class="empty-state">
+                <p>No requests in the queue.</p>
+                <p>Try submitting a synthetic request using the form above.</p>
+            </div>"""
         css = Path(__file__).with_name("style.css").read_text()
         self.respond(200, f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(heading())}</title>
-<style>{css}</style></head><body><main><header><p>CONTACT CENTRE · SYNTHETIC DEMO</p>
-<h1>{esc(heading())}</h1><p>Suggested routing only. Never enter real resident information.</p></header>
-<section aria-labelledby="intake"><h2 id="intake">New request</h2><form method="post" action="/requests">
+<style>{css}</style></head><body><main><header>
+<p>CONTACT CENTRE · SYNTHETIC DEMO</p>
+<h1>{esc(heading())}</h1>
+<p>Suggested routing only. Never enter real resident information.</p>
+</header>
+
+<section aria-labelledby="intake">
+<h2 id="intake">New request</h2>
+<form method="post" action="/requests">
 <label for="message">Synthetic resident message</label>
-<textarea id="message" name="message" maxlength="500" required></textarea>
-<button>Draft &amp; route</button></form></section>
-<section aria-labelledby="queue"><h2 id="queue">Review queue</h2>{cards}</section></main>{badge()}</body></html>""")
+<textarea id="message" name="message" maxlength="500" required placeholder="Enter a message in any supported language (English, French, Spanish, Chinese, Arabic)..."></textarea>
+<button type="submit">Draft &amp; route</button>
+</form>
+</section>
+
+<section aria-labelledby="queue">
+<h2 id="queue">Review queue</h2>
+<div class="request-list">
+{cards}
+</div>
+</section>
+</main>{badge()}</body></html>""")
 
     def do_POST(self):
         from urllib.parse import parse_qs, urlsplit
@@ -76,35 +94,107 @@ def esc(v):
 def card(row):
     import json
     r = json.loads(row["route"])
-    # Display original text and destination
-    original_text_display = f'<p dir="auto"><strong>Original:</strong> {esc(row["message"])}</p>' if row["message"] else ""
-    destination_display = f'<p><strong>Destination:</strong> {esc(r["department"])} ({esc(r["topic"])})</p>' if r["department"] else ""
     
-    draft = (f'<dl><dt>Source</dt><dd>{esc(r["source"])}</dd><dt>Suggested reply</dt>'
-             f'<dd dir="auto">{esc(r["reply"])}</dd><dt>English reply · machine-assisted</dt>'
-             f'<dd>{esc(r["reply_en"])}</dd></dl>') if r["source"] else "<p>Human specialist required. No answer drafted.</p>"
+    # Status badge classes
+    status_class = f"status-{row['status']}"
+    
+    # Card classes based on status
+    card_classes = f"card {row['status']}"
+    
+    # Display original text and destination
+    original_text_display = f'''<div class="message-display">
+<strong>Original message:</strong>
+<div dir="auto">{esc(row["message"])}</div>
+</div>''' if row["message"] else ""
+    
+    destination_display = f'''<div class="info-item">
+<span class="info-label">Destination:</span>
+<span class="info-value">{esc(r["department"])} ({esc(r["topic"])})</span>
+</div>''' if r["department"] else ""
+    
+    # Draft section
+    if r["source"]:
+        draft = f'''<div class="draft-section">
+<dl>
+<dt>Source</dt>
+<dd>{esc(r["source"])}</dd>
+<dt>Suggested reply</dt>
+<dd dir="auto">{esc(r["reply"])}</dd>
+<dt>English reply · machine-assisted</dt>
+<dd>{esc(r["reply_en"])}</dd>
+</dl>
+</div>'''
+    else:
+        draft = '''<div class="no-draft-message">
+<strong>Human specialist required.</strong> No answer drafted.
+</div>'''
     
     # Keep holds out of the approval path
     decision = ""
     if r["source"] and row["status"] == "pending":
-        decision = (
-            f'<form method="post" action="/decisions/{row["id"]}">'
-            '<button name="action" value="approve">Approve internally</button> '
-            '<button name="action" value="reject">Reject</button></form>'
-            f'<form method="post" action="/decisions/{row["id"]}">'
-            f'<label for="replacement-{row["id"]}">Source-grounded replacement</label>'
-            f'<select id="replacement-{row["id"]}" name="replacement"><option>{esc(r["reply"])}</option>'
-            f'<option>{esc(r["alternate"])}</option></select> '
-            '<button name="action" value="edit">Save edit for review</button></form>'
-        )
+        decision = f'''
+<div class="action-buttons">
+<form method="post" action="/decisions/{row["id"]}" style="display:inline;">
+<button type="submit" name="action" value="approve">Approve internally</button>
+</form>
+<form method="post" action="/decisions/{row["id"]}" style="display:inline;">
+<button type="submit" name="action" value="reject" class="danger">Reject</button>
+</form>
+</div>
+<form method="post" action="/decisions/{row["id"]}">
+<label for="replacement-{row["id"]}">Source-grounded replacement</label>
+<select id="replacement-{row["id"]}" name="replacement">
+<option value="{esc(r["reply"])}">{esc(r["reply"])}</option>
+<option value="{esc(r["alternate"])}">{esc(r["alternate"])}</option>
+</select>
+<button type="submit" name="action" value="edit" class="secondary">Save edit for review</button>
+</form>'''
     
-    return (f'<article><h3>Request {row["id"]} <span>{esc(row["status"])}</span></h3>'
-            f'<p>{esc(r["language"])} · {esc(r["topic"])} · {esc(r["department"])} · {esc(r["urgency"])}</p>'
-            f'<p>Demo asset: {esc(r["asset"] or "none")}</p>'
-            f'{original_text_display}'
-            f'<p>English message · machine-assisted: {esc(r["message_en"])}</p>'
-            f'{destination_display}'
-            f'{draft}{decision}</article>')
+    # Info grid content
+    info_grid_content = f'''
+<div class="info-item">
+<span class="info-label">Language:</span>
+<span class="info-value">{esc(r["language"])}</span>
+</div>
+<div class="info-item">
+<span class="info-label">Topic:</span>
+<span class="info-value">{esc(r["topic"])}</span>
+</div>
+<div class="info-item">
+<span class="info-label">Department:</span>
+<span class="info-value">{esc(r["department"])}</span>
+</div>
+<div class="info-item">
+<span class="info-label">Urgency:</span>
+<span class="info-value">{esc(r["urgency"])}</span>
+</div>
+<div class="info-item">
+<span class="info-label">Asset:</span>
+<span class="info-value">{esc(r["asset"] or "None")}</span>
+</div>
+{destination_display}'''
+    
+    # English translation display
+    english_translation = f'''<div class="message-display">
+<strong>English message · machine-assisted:</strong>
+<div>{esc(r["message_en"])}</div>
+</div>''' if r["message_en"] else ""
+    
+    return f'''<article class="{card_classes}">
+<h3>
+Request {row["id"]}
+<span class="card-status {status_class}">{esc(row["status"]).upper()}</span>
+</h3>
+
+<div class="card-info-grid">
+{info_grid_content}
+</div>
+
+{original_text_display}
+{english_translation}
+{draft}
+{decision}
+</article>'''
 
 
 if __name__ == "__main__":
