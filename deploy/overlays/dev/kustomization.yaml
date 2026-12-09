@@ -7,7 +7,7 @@ resources:
 images:
   - name: ghcr.io/script-repo/agentic-workshop-grp03
     newName: ghcr.io/script-repo/agentic-workshop-grp03 # {"$imagepolicy": "kommander-flux:one-city-grp03-dev:name"}
-    newTag: __SEED_TAG__ # {"$imagepolicy": "kommander-flux:one-city-grp03-dev:tag"}
+    newTag: main-0bddead-1796797174 # {"$imagepolicy": "kommander-flux:one-city-grp03-dev:tag"}
 configMapGenerator:
   - name: one-city-config
     literals:
