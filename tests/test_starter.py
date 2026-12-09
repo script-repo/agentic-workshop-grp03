@@ -10,3 +10,6 @@ class Starter(unittest.TestCase):
         with patch.dict(os.environ, {"APP_BUILD_NUMBER":"42","APP_BUILD_ATTEMPT":"2","APP_VERSION":"synthetic"}):
             self.assertIn("Build 42.2", badge())
             self.assertIn("Image tag: synthetic", badge())
+
+if __name__ == '__main__':
+    unittest.main()
